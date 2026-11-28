@@ -7,7 +7,7 @@ import "swiper/css";
 import ProductCard from "../components/ProductCard";
 import Slider from "../components/Slider";
 
-import heroImage from "../assets/product-slide-1.jpg";
+import heroImage from "../assets/shop-hero-1-product-slide-1.jpg";
 import heroBackground from "../assets/product-slide-1-2.jpg";
 import heroModel from "../assets/png-cover.2.png";
 
@@ -44,11 +44,11 @@ function HomePage() {
       buttonText: "SHOP NOW",
     },
     {
-      image: heroBackground,
+      image: heroImage,
       title: "VITA CLASSIC",
       subtitle: "SUMMER COLLECTION",
       description:
-        "We know how large objects will act, but things on a small scale.",
+        "Discover our new collection and find your summer style.",
       buttonText: "SHOP NOW",
     },
   ];
@@ -88,7 +88,6 @@ function HomePage() {
             alt={card.title}
             className="h-full w-full object-cover"
           />
-
           <span className="absolute left-4 top-4 bg-[#E74040] px-3 py-1 text-xs font-bold text-white">
             NEW
           </span>
@@ -115,7 +114,10 @@ function HomePage() {
             <span>▣ 10 comments</span>
           </div>
 
-          <button className="mt-auto flex items-center gap-2 pt-2 text-sm font-bold text-[#737373]">
+          <button
+            type="button"
+            className="mt-auto flex items-center gap-2 pt-2 text-sm font-bold text-[#737373]"
+          >
             Learn More
             <ChevronRight size={16} className="text-[#23A6F0]" />
           </button>
@@ -136,71 +138,38 @@ function HomePage() {
           <h2 className="text-2xl font-bold text-[#252B42]">
             EDITOR'S PICK
           </h2>
-
           <p className="text-sm text-[#737373]">
             Problems trying to resolve the conflict between
           </p>
         </div>
 
         <div className="flex w-full flex-col gap-4 md:h-[500px] md:flex-row md:gap-4 lg:max-w-[1050px]">
-
-          {/* MEN */}
           <div className="relative h-[500px] w-full overflow-hidden md:w-[50%]">
-            <img
-              src={menImage}
-              alt="Men"
-              className="h-full w-full object-cover"
-            />
-
+            <img src={menImage} alt="Men" className="h-full w-full object-cover" />
             <div className="absolute bottom-4 left-4 bg-white px-8 py-3">
-              <span className="text-sm font-bold text-[#252B42]">
-                MEN
-              </span>
+              <span className="text-sm font-bold text-[#252B42]">MEN</span>
             </div>
           </div>
 
-          {/* WOMEN */}
           <div className="relative h-[500px] w-full overflow-hidden md:w-[25%]">
-            <img
-              src={womenImage}
-              alt="Women"
-              className="h-full w-full object-cover"
-            />
-
+            <img src={womenImage} alt="Women" className="h-full w-full object-cover" />
             <div className="absolute bottom-4 left-4 bg-white px-8 py-3">
-              <span className="text-sm font-bold text-[#252B42]">
-                WOMEN
-              </span>
+              <span className="text-sm font-bold text-[#252B42]">WOMEN</span>
             </div>
           </div>
 
-          {/* ACCESSORIES AND KIDS */}
           <div className="flex w-full flex-col gap-4 md:w-[25%]">
             <div className="relative h-[242px] w-full overflow-hidden">
-              <img
-                src={accessoriesImage}
-                alt="Accessories"
-                className="h-full w-full object-cover"
-              />
-
+              <img src={accessoriesImage} alt="Accessories" className="h-full w-full object-cover" />
               <div className="absolute bottom-4 left-4 bg-white px-5 py-3">
-                <span className="text-sm font-bold text-[#252B42]">
-                  ACCESSORIES
-                </span>
+                <span className="text-sm font-bold text-[#252B42]">ACCESSORIES</span>
               </div>
             </div>
 
             <div className="relative h-[242px] w-full overflow-hidden">
-              <img
-                src={kidsImage}
-                alt="Kids"
-                className="h-full w-full object-cover"
-              />
-
+              <img src={kidsImage} alt="Kids" className="h-full w-full object-cover" />
               <div className="absolute bottom-4 left-4 bg-white px-8 py-3">
-                <span className="text-sm font-bold text-[#252B42]">
-                  KIDS
-                </span>
+                <span className="text-sm font-bold text-[#252B42]">KIDS</span>
               </div>
             </div>
           </div>
@@ -209,9 +178,7 @@ function HomePage() {
 
       {/* BESTSELLER PRODUCTS */}
       <section className="flex w-full flex-col items-center px-4 py-12 md:px-8 lg:px-16 lg:py-16">
-        <p className="text-sm font-bold text-[#737373]">
-          Featured Products
-        </p>
+        <p className="text-sm font-bold text-[#737373]">Featured Products</p>
 
         <h2 className="mb-2 mt-2 text-center text-2xl font-bold text-[#252B42]">
           BESTSELLER PRODUCTS
@@ -221,12 +188,9 @@ function HomePage() {
           Problems trying to resolve the conflict between
         </p>
 
-        <div className="flex w-full flex-col gap-8 md:grid md:grid-cols-2 lg:flex lg:max-w-[1050px] lg:flex-row lg:flex-wrap lg:justify-center lg:gap-x-6 lg:gap-y-12">
+        <div className="flex w-full flex-col gap-8 md:flex-row md:flex-wrap md:justify-center lg:max-w-[1050px] lg:gap-x-6 lg:gap-y-12">
           {products.map((image, index) => (
-            <div
-              key={index}
-              className="w-full lg:w-[calc(25%-18px)]"
-            >
+            <div key={index} className="w-full md:w-[calc(50%-16px)] lg:w-[calc(25%-18px)]">
               <ProductCard
                 productId={index + 1}
                 image={image}
@@ -240,9 +204,8 @@ function HomePage() {
         </div>
       </section>
 
-      {/* VITA CLASSIC SLIDER */}
+      {/* VITA CLASSIC */}
       <section className="relative w-full overflow-hidden bg-[#23856D]">
-
         <Swiper
           onSwiper={setVitaSwiper}
           onSlideChange={(swiper) => setVitaSlide(swiper.realIndex)}
@@ -253,19 +216,14 @@ function HomePage() {
           {[1, 2].map((slide) => (
             <SwiperSlide key={slide}>
               <div className="relative flex min-h-[650px] w-full flex-col items-center overflow-hidden md:min-h-[500px] md:flex-row md:justify-between">
-
-                {/* BACKGROUND */}
                 <img
                   src={heroBackground}
                   alt=""
                   className="absolute inset-0 h-full w-full object-cover"
                 />
 
-                {/* TEXT CONTENT */}
                 <div className="relative z-10 flex w-full flex-col items-center px-8 py-12 text-center md:w-1/2 md:items-start md:pl-16 md:text-left lg:pl-24">
-                  <p className="text-xs font-bold text-white">
-                    SUMMER 2020
-                  </p>
+                  <p className="text-xs font-bold text-white">SUMMER 2020</p>
 
                   <h2 className="mt-6 text-3xl font-bold text-white lg:text-4xl">
                     Vita Classic
@@ -278,17 +236,13 @@ function HomePage() {
                   </p>
 
                   <div className="mt-6 flex items-center gap-6">
-                    <span className="text-base font-bold text-white">
-                      $16.48
-                    </span>
-
-                    <button className="h-[48px] bg-[#2DC071] px-6 text-xs font-bold text-white">
+                    <span className="text-base font-bold text-white">$16.48</span>
+                    <button type="button" className="h-[48px] bg-[#2DC071] px-6 text-xs font-bold text-white">
                       ADD TO CART
                     </button>
                   </div>
                 </div>
 
-                {/* MODEL */}
                 <div className="relative z-10 flex h-[350px] w-full items-end justify-center md:h-[500px] md:w-1/2">
                   <img
                     src={heroModel}
@@ -301,8 +255,8 @@ function HomePage() {
           ))}
         </Swiper>
 
-        {/* PREVIOUS ARROW */}
         <button
+          type="button"
           onClick={() => vitaSwiper?.slidePrev()}
           aria-label="Previous Vita slide"
           className="absolute left-3 top-1/2 z-20 -translate-y-1/2 text-white md:left-8"
@@ -310,8 +264,8 @@ function HomePage() {
           <ChevronLeft size={36} />
         </button>
 
-        {/* NEXT ARROW */}
         <button
+          type="button"
           onClick={() => vitaSwiper?.slideNext()}
           aria-label="Next Vita slide"
           className="absolute right-3 top-1/2 z-20 -translate-y-1/2 text-white md:right-8"
@@ -319,17 +273,15 @@ function HomePage() {
           <ChevronRight size={36} />
         </button>
 
-        {/* PROGRESS INDICATOR */}
         <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 gap-2">
           {[0, 1].map((index) => (
             <button
               key={index}
+              type="button"
               onClick={() => vitaSwiper?.slideToLoop(index)}
               aria-label={`Go to Vita slide ${index + 1}`}
-              className={`h-2.5 w-8 rounded-full transition-colors ${
-                vitaSlide === index
-                  ? "bg-white"
-                  : "bg-white/40"
+              className={`h-2.5 w-8 rounded-full ${
+                vitaSlide === index ? "bg-white" : "bg-white/40"
               }`}
             />
           ))}
@@ -339,9 +291,7 @@ function HomePage() {
       {/* PART OF THE NEURAL UNIVERSE */}
       <section className="flex w-full flex-col items-center gap-8 overflow-hidden bg-white px-6 py-16 md:flex-row md:justify-center md:gap-12 md:px-12 lg:gap-20 lg:px-20 lg:py-24">
         <div className="flex w-full flex-col items-center text-center md:w-1/2 md:items-start md:text-left">
-          <p className="text-sm font-bold text-[#BDBDBD]">
-            SUMMER 2020
-          </p>
+          <p className="text-sm font-bold text-[#BDBDBD]">SUMMER 2020</p>
 
           <h2 className="mt-5 text-3xl font-bold leading-tight text-[#252B42] lg:text-4xl">
             Part of the Neural Universe
@@ -352,54 +302,42 @@ function HomePage() {
           </p>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <button className="h-[48px] w-[156px] bg-[#23A6F0] text-sm font-bold text-white">
+            <button type="button" className="h-[48px] w-[156px] bg-[#23A6F0] text-sm font-bold text-white">
               BUY NOW
             </button>
-
-            <button className="h-[48px] w-[165px] border border-[#23A6F0] bg-white text-sm font-bold text-[#23A6F0]">
+            <button type="button" className="h-[48px] w-[165px] border border-[#23A6F0] bg-white text-sm font-bold text-[#23A6F0]">
               Learn More
             </button>
           </div>
         </div>
 
         <div className="flex w-full justify-center md:w-1/2">
-          <img
-            src={coupleImage}
-            alt="Couple wearing winter clothes"
-            className="h-auto w-full max-w-[500px] object-contain"
-          />
+          <img src={coupleImage} alt="Couple wearing winter clothes" className="h-auto w-full max-w-[500px] object-contain" />
         </div>
       </section>
 
       {/* FEATURED POSTS */}
       <section className="flex w-full flex-col items-center bg-white px-4 py-16 md:px-8 lg:px-16">
         <div className="flex w-full flex-col items-center text-center">
-          <p className="text-sm font-bold text-[#23A6F0]">
-            Practice Advice
-          </p>
+          <p className="text-sm font-bold text-[#23A6F0]">Practice Advice</p>
 
           <h2 className="mt-4 text-3xl font-bold text-[#252B42] lg:text-4xl">
             Featured Posts
           </h2>
 
           <p className="mt-4 max-w-[450px] text-sm leading-5 text-[#737373]">
-            Problems trying to resolve the conflict between the two major realms
-            of Classical physics.
+            Problems trying to resolve the conflict between the two major realms of Classical physics.
           </p>
         </div>
 
-        <div className="mt-10 flex w-full flex-col gap-8 md:grid md:grid-cols-2 lg:flex lg:max-w-[1050px] lg:flex-row lg:gap-6">
+        <div className="mt-10 flex w-full flex-col gap-8 md:flex-row md:flex-wrap md:justify-center lg:max-w-[1050px] lg:gap-6">
           {contentCards.map((card, index) => (
-            <div
-              key={index}
-              className="w-full lg:w-1/3"
-            >
+            <div key={index} className="w-full md:w-[calc(50%-16px)] lg:w-[calc(33.333%-16px)]">
               <ContentCard card={card} />
             </div>
           ))}
         </div>
       </section>
-
     </main>
   );
 }
