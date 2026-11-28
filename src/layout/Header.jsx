@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   Search,
   ShoppingCart,
@@ -22,11 +22,16 @@ const navLinks = [
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+
+  const isAboutPage = location.pathname === "/about";
 
   return (
     <header className="relative z-50 flex w-full flex-col bg-white">
+
       {/* Main Header */}
       <div className="flex w-full items-center justify-between px-6 py-5 md:px-10 lg:px-16">
+
         {/* Logo */}
         <Link
           to="/"
@@ -50,38 +55,43 @@ function Header() {
 
         {/* Desktop Actions */}
         <div className="hidden items-center gap-5 text-[#23A6F0] md:flex">
-          <button aria-label="Search">
+
+          <button type="button" aria-label="Search">
             <Search size={20} />
           </button>
 
-          <Link
-            to="/login"
-            className="flex items-center gap-2 text-sm font-bold"
-          >
-            <UserRound size={19} />
-            Login / Register
-          </Link>
+          {!isAboutPage && (
+            <Link
+              to="/login"
+              className="flex items-center gap-2 text-sm font-bold"
+            >
+              <UserRound size={19} />
+              Login / Register
+            </Link>
+          )}
 
-          <button aria-label="Shopping cart">
+          <button type="button" aria-label="Shopping cart">
             <ShoppingCart size={20} />
           </button>
 
-          <button aria-label="Favorites">
+          <button type="button" aria-label="Favorites">
             <Heart size={20} />
           </button>
         </div>
 
         {/* Mobile Actions */}
         <div className="flex items-center gap-4 text-[#252B42] md:hidden">
-          <button aria-label="Search">
+
+          <button type="button" aria-label="Search">
             <Search size={22} />
           </button>
 
-          <button aria-label="Shopping cart">
+          <button type="button" aria-label="Shopping cart">
             <ShoppingCart size={22} />
           </button>
 
           <button
+            type="button"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
           >
@@ -93,6 +103,7 @@ function Header() {
       {/* Mobile Navigation */}
       {menuOpen && (
         <nav className="flex flex-col items-center gap-7 bg-white px-6 py-8 md:hidden">
+
           {navLinks.map((link) => (
             <Link
               key={link.path}
@@ -104,14 +115,16 @@ function Header() {
             </Link>
           ))}
 
-          <Link
-            to="/login"
-            onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-2 text-base font-bold text-[#23A6F0]"
-          >
-            <UserRound size={20} />
-            Login / Register
-          </Link>
+          {!isAboutPage && (
+            <Link
+              to="/login"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-2 text-base font-bold text-[#23A6F0]"
+            >
+              <UserRound size={20} />
+              Login / Register
+            </Link>
+          )}
         </nav>
       )}
     </header>
