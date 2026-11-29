@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Search,
@@ -8,6 +8,7 @@ import {
   Menu,
   X,
   UserRound,
+  LogOut,
 } from "lucide-react";
 
 const navLinks = [
@@ -22,9 +23,38 @@ const navLinks = [
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [user, setUser] = useState(null);
   const location = useLocation();
 
-  const isAboutPage = location.pathname === "/about";
+  useEffect(() => {
+    const updateUser = () => {
+      const savedUser = localStorage.getItem("demoUser");
+
+      if (savedUser) {
+        try {
+          setUser(JSON.parse(savedUser));
+        } catch {
+          localStorage.removeItem("demoUser");
+          setUser(null);
+        }
+      } else {
+        setUser(null);
+      }
+    };
+
+    updateUser();
+    window.addEventListener("storage", updateUser);
+
+    return () => {
+      window.removeEventListener("storage", updateUser);
+    };
+  }, [location.pathname]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("demoUser");
+    setUser(null);
+    setMenuOpen(false);
+  };
 
   return (
     <header className="relative z-50 flex w-full flex-col bg-white">
@@ -60,10 +90,26 @@ function Header() {
             <Search size={20} />
           </button>
 
-          {!isAboutPage && (
+          {user ? (
+            <>
+              <span className="flex items-center gap-2 text-sm font-bold">
+                <UserRound size={19} />
+                Hello, {user.name}
+              </span>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex items-center gap-1 text-sm font-bold"
+              >
+                <LogOut size={18} />
+                Logout
+              </button>
+            </>
+          ) : (
             <Link
               to="/login"
-              className="flex items-center gap-2 text-sm font-bold"
+              className="flex items-center gap-2 text-sm font-bold hover:text-[#168bd0]"
             >
               <UserRound size={19} />
               Login / Register
@@ -81,6 +127,12 @@ function Header() {
 
         {/* Mobile Actions */}
         <div className="flex items-center gap-4 text-[#252B42] md:hidden">
+
+          {user && (
+            <span className="max-w-[100px] truncate text-sm font-bold text-[#23A6F0]">
+              Hello, {user.name}
+            </span>
+          )}
 
           <button type="button" aria-label="Search">
             <Search size={22} />
@@ -115,7 +167,16 @@ function Header() {
             </Link>
           ))}
 
-          {!isAboutPage && (
+          {user ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex items-center gap-2 text-base font-bold text-[#23A6F0]"
+            >
+              <LogOut size={20} />
+              Logout
+            </button>
+          ) : (
             <Link
               to="/login"
               onClick={() => setMenuOpen(false)}
