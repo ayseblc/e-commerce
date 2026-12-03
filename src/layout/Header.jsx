@@ -28,13 +28,15 @@ function Header() {
 
   useEffect(() => {
     const updateUser = () => {
-      const savedUser = localStorage.getItem("demoUser");
+      const token = localStorage.getItem("authToken");
+      const savedUser = localStorage.getItem("authUser");
 
-      if (savedUser) {
+      if (token && savedUser) {
         try {
           setUser(JSON.parse(savedUser));
         } catch {
-          localStorage.removeItem("demoUser");
+          localStorage.removeItem("authToken");
+          localStorage.removeItem("authUser");
           setUser(null);
         }
       } else {
@@ -43,26 +45,29 @@ function Header() {
     };
 
     updateUser();
+
     window.addEventListener("storage", updateUser);
+    window.addEventListener("auth-change", updateUser);
 
     return () => {
       window.removeEventListener("storage", updateUser);
+      window.removeEventListener("auth-change", updateUser);
     };
   }, [location.pathname]);
 
   const handleLogout = () => {
-    localStorage.removeItem("demoUser");
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("authUser");
+
     setUser(null);
     setMenuOpen(false);
+
+    window.dispatchEvent(new Event("auth-change"));
   };
 
   return (
     <header className="relative z-50 flex w-full flex-col bg-white">
-
-      {/* Main Header */}
       <div className="flex w-full items-center justify-between px-6 py-5 md:px-10 lg:px-16">
-
-        {/* Logo */}
         <Link
           to="/"
           className="text-2xl font-bold tracking-tight text-[#252B42]"
@@ -70,7 +75,6 @@ function Header() {
           Bandage
         </Link>
 
-        {/* Desktop Navigation */}
         <nav className="hidden items-center gap-6 lg:flex">
           {navLinks.map((link) => (
             <Link
@@ -83,9 +87,7 @@ function Header() {
           ))}
         </nav>
 
-        {/* Desktop Actions */}
         <div className="hidden items-center gap-5 text-[#23A6F0] md:flex">
-
           <button type="button" aria-label="Search">
             <Search size={20} />
           </button>
@@ -125,9 +127,7 @@ function Header() {
           </button>
         </div>
 
-        {/* Mobile Actions */}
         <div className="flex items-center gap-4 text-[#252B42] md:hidden">
-
           {user && (
             <span className="max-w-[100px] truncate text-sm font-bold text-[#23A6F0]">
               Hello, {user.name}
@@ -152,10 +152,8 @@ function Header() {
         </div>
       </div>
 
-      {/* Mobile Navigation */}
       {menuOpen && (
         <nav className="flex flex-col items-center gap-7 bg-white px-6 py-8 md:hidden">
-
           {navLinks.map((link) => (
             <Link
               key={link.path}

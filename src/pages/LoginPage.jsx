@@ -1,38 +1,65 @@
 
 import { useState } from "react";
 import { Link, useHistory } from "react-router-dom";
+import api from "../api/axios";
 
 function LoginPage() {
   const history = useHistory();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    setError("");
 
-    if (!email || !password || !name.trim()) {
-      setError("Please fill in all fields.");
+    if (!email.trim() || !password) {
+      setError("Please enter your email and password.");
       return;
     }
 
-    // DEMO ONLY: No real backend authentication
-    const demoUser = {
-      name: name.trim(),
-      email: email.trim(),
-    };
+    try {
+      setLoading(true);
 
-    localStorage.setItem("demoUser", JSON.stringify(demoUser));
+      const response = await api.post("/login", {
+        email: email.trim(),
+        password,
+      });
 
-    history.push("/");
+      const { token, name, email: userEmail, role_id } = response.data;
+
+      if (!token) {
+        setError("Login failed: No authentication token received.");
+        return;
+      }
+
+      const user = {
+        name,
+        email: userEmail,
+        role_id,
+      };
+
+      localStorage.setItem("authToken", token);
+      localStorage.setItem("authUser", JSON.stringify(user));
+
+      window.dispatchEvent(new Event("auth-change"));
+
+      history.push("/");
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Login failed. Please check your email and password."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-12">
       <div className="w-full max-w-[450px]">
-
         <h1 className="mb-2 text-center text-3xl font-bold text-[#252B42]">
           Welcome Back
         </h1>
@@ -41,25 +68,7 @@ function LoginPage() {
           Login to your account
         </p>
 
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-5"
-        >
-          <div className="flex flex-col gap-2">
-            <label htmlFor="name" className="font-medium">
-              Display Name
-            </label>
-
-            <input
-              id="name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
-              className="rounded border border-gray-300 px-4 py-3 outline-none focus:border-[#23A6F0]"
-            />
-          </div>
-
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <label htmlFor="email" className="font-medium">
               Email
@@ -71,6 +80,8 @@ function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="your@email.com"
+              autoComplete="email"
+              required
               className="rounded border border-gray-300 px-4 py-3 outline-none focus:border-[#23A6F0]"
             />
           </div>
@@ -86,19 +97,24 @@ function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Your password"
+              autoComplete="current-password"
+              required
               className="rounded border border-gray-300 px-4 py-3 outline-none focus:border-[#23A6F0]"
             />
           </div>
 
           {error && (
-            <p className="text-sm text-red-500">{error}</p>
+            <p role="alert" className="text-sm text-red-500">
+              {error}
+            </p>
           )}
 
           <button
             type="submit"
-            className="rounded bg-[#23A6F0] px-6 py-4 font-semibold text-white transition hover:bg-[#168bd0]"
+            disabled={loading}
+            className="rounded bg-[#23A6F0] px-6 py-4 font-semibold text-white transition hover:bg-[#168bd0] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Login
+            {loading ? "Logging in..." : "Login"}
           </button>
 
           <p className="text-center text-sm text-gray-500">
@@ -109,10 +125,6 @@ function LoginPage() {
             >
               Sign Up
             </Link>
-          </p>
-
-          <p className="text-center text-xs text-gray-400">
-            Development demo only – not a real account login.
           </p>
         </form>
       </div>
