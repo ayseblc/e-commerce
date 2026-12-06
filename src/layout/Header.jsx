@@ -1,15 +1,20 @@
 
-import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import md5 from "md5";
+
 import {
   Search,
   ShoppingCart,
   Heart,
   Menu,
   X,
-  UserRound,
   LogOut,
+  UserRound,
 } from "lucide-react";
+
+import { setUser } from "../store/client/clientActions";
 
 const navLinks = [
   { label: "Home", path: "/" },
@@ -22,24 +27,30 @@ const navLinks = [
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [user, setUser] = useState(null);
-  const location = useLocation();
 
+  const dispatch = useDispatch();
+
+  const user = useSelector((state) => state.client.user);
+
+  
   useEffect(() => {
     const updateUser = () => {
-      const token = localStorage.getItem("authToken");
-      const savedUser = localStorage.getItem("authUser");
+      const savedUser =
+        localStorage.getItem("authUser") ||
+        sessionStorage.getItem("authUser");
 
-      if (token && savedUser) {
+      if (savedUser) {
         try {
-          setUser(JSON.parse(savedUser));
+          dispatch(setUser(JSON.parse(savedUser)));
         } catch {
           localStorage.removeItem("authToken");
           localStorage.removeItem("authUser");
-          setUser(null);
+          sessionStorage.removeItem("authToken");
+          sessionStorage.removeItem("authUser");
+          dispatch(setUser({}));
         }
       } else {
-        setUser(null);
+        dispatch(setUser({}));
       }
     };
 
@@ -52,13 +63,27 @@ function Header() {
       window.removeEventListener("storage", updateUser);
       window.removeEventListener("auth-change", updateUser);
     };
-  }, [location.pathname]);
+  }, [dispatch]);
 
+  const isLoggedIn = Boolean(user?.email);
+
+  // Gravatar anhand der E-Mail-Adresse
+  const gravatarUrl = isLoggedIn
+    ? `https://www.gravatar.com/avatar/${md5(
+        user.email.trim().toLowerCase()
+      )}?d=identicon&s=80`
+    : "";
+
+  // Logout
   const handleLogout = () => {
     localStorage.removeItem("authToken");
     localStorage.removeItem("authUser");
 
-    setUser(null);
+    sessionStorage.removeItem("authToken");
+    sessionStorage.removeItem("authUser");
+
+    dispatch(setUser({}));
+
     setMenuOpen(false);
 
     window.dispatchEvent(new Event("auth-change"));
@@ -66,7 +91,10 @@ function Header() {
 
   return (
     <header className="relative z-50 flex w-full flex-col bg-white">
+
+      {/* Header */}
       <div className="flex w-full items-center justify-between px-6 py-5 md:px-10 lg:px-16">
+
         <Link
           to="/"
           className="text-2xl font-bold tracking-tight text-[#252B42]"
@@ -74,6 +102,7 @@ function Header() {
           Bandage
         </Link>
 
+        {/* Desktop Navigation */}
         <nav className="hidden items-center gap-6 lg:flex">
           {navLinks.map((link) => (
             <Link
@@ -86,17 +115,23 @@ function Header() {
           ))}
         </nav>
 
+        {/* Desktop Actions */}
         <div className="hidden items-center gap-5 text-[#23A6F0] md:flex">
+
           <button type="button" aria-label="Search">
             <Search size={20} />
           </button>
 
-          {user ? (
+          {isLoggedIn ? (
             <>
-              <span className="flex items-center gap-2 text-sm font-bold">
-                <UserRound size={19} />
-                Hello, {user.name}
-              </span>
+              <div className="flex items-center gap-2 text-sm font-bold">
+                <img
+                  src={gravatarUrl}
+                  alt="User avatar"
+                  className="h-9 w-9 rounded-full"
+                />
+                <span>Hello, {user.name}</span>
+              </div>
 
               <button
                 type="button"
@@ -126,11 +161,20 @@ function Header() {
           </button>
         </div>
 
+        {/* Mobile Actions */}
         <div className="flex items-center gap-4 text-[#252B42] md:hidden">
-          {user && (
-            <span className="max-w-[100px] truncate text-sm font-bold text-[#23A6F0]">
-              Hello, {user.name}
-            </span>
+
+          {isLoggedIn && (
+            <div className="flex items-center gap-2">
+              <img
+                src={gravatarUrl}
+                alt="User avatar"
+                className="h-8 w-8 rounded-full"
+              />
+              <span className="max-w-[100px] truncate text-sm font-bold text-[#23A6F0]">
+                {user.name}
+              </span>
+            </div>
           )}
 
           <button type="button" aria-label="Search">
@@ -151,8 +195,10 @@ function Header() {
         </div>
       </div>
 
+      {/* Mobile Menu */}
       {menuOpen && (
         <nav className="flex flex-col items-center gap-7 bg-white px-6 py-8 md:hidden">
+
           {navLinks.map((link) => (
             <Link
               key={link.path}
@@ -164,7 +210,7 @@ function Header() {
             </Link>
           ))}
 
-          {user ? (
+          {isLoggedIn ? (
             <button
               type="button"
               onClick={handleLogout}
