@@ -2,12 +2,18 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useHistory } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+
 import api from "../api/axios";
+import { fetchRoles } from "../store/client/clientThunks";
 
 function SignupPage() {
   const history = useHistory();
+  const dispatch = useDispatch();
 
-  const [roles, setRoles] = useState([]);
+  
+  const roles = useSelector((state) => state.client.roles);
+
   const [loading, setLoading] = useState(false);
   const [rolesLoading, setRolesLoading] = useState(true);
 
@@ -27,17 +33,15 @@ function SignupPage() {
   const selectedRole = watch("role_id");
   const password = watch("password");
 
-  // Rollen von der API laden
+  
   useEffect(() => {
-    api
-      .get("/roles")
-      .then((response) => {
-        setRoles(response.data);
-
-        // Customer standardmäßig auswählen
-        setValue("role_id", "3", {
-          shouldValidate: true,
-        });
+    dispatch(fetchRoles())
+      .then((loadedRoles) => {
+        if (loadedRoles.length > 0) {
+          setValue("role_id", "3", {
+            shouldValidate: true,
+          });
+        }
       })
       .catch(() => {
         setError("root", {
@@ -47,14 +51,14 @@ function SignupPage() {
       .finally(() => {
         setRolesLoading(false);
       });
-  }, [setValue, setError]);
+  }, [dispatch, setValue, setError]);
 
   const isStore =
     roles.find(
       (role) => role.id === Number(selectedRole)
     )?.code === "store";
 
-  // Türkische IBAN inklusive Prüfziffer kontrollieren
+  
   const isValidTurkishIBAN = (value) => {
     const iban = value.replace(/\s/g, "").toUpperCase();
 
@@ -80,6 +84,7 @@ function SignupPage() {
     return remainder === 1;
   };
 
+  
   const onSubmit = async (data) => {
     setLoading(true);
 
@@ -95,6 +100,7 @@ function SignupPage() {
       return;
     }
 
+    
     const payload = {
       name: data.name.trim(),
       email: data.email.trim(),
@@ -102,7 +108,7 @@ function SignupPage() {
       role_id: Number(data.role_id),
     };
 
-    // Zusätzliche Daten nur für Store senden
+    
     if (selectedRoleData.code === "store") {
       payload.store = {
         name: data.store_name.trim(),
@@ -274,7 +280,7 @@ function SignupPage() {
 
             <select
               id="role_id"
-              disabled={rolesLoading}
+              disabled={rolesLoading || roles.length === 0}
               className="rounded border border-gray-300 bg-white px-4 py-3 outline-none focus:border-[#23A6F0] disabled:opacity-50"
               {...register("role_id", {
                 required: "Bitte wähle eine Rolle aus.",
@@ -284,7 +290,10 @@ function SignupPage() {
                 <option value="3">Loading...</option>
               ) : (
                 roles.map((role) => (
-                  <option key={role.id} value={String(role.id)}>
+                  <option
+                    key={role.id}
+                    value={String(role.id)}
+                  >
                     {role.code === "customer"
                       ? "Customer"
                       : role.code === "admin"
@@ -305,6 +314,7 @@ function SignupPage() {
                 Store Information
               </h2>
 
+              {/* Store Name */}
               <div className="flex flex-col gap-2">
                 <label htmlFor="store_name" className="font-medium">
                   Store Name
@@ -331,6 +341,7 @@ function SignupPage() {
                 )}
               </div>
 
+              {/* Store Phone */}
               <div className="flex flex-col gap-2">
                 <label htmlFor="phone" className="font-medium">
                   Phone
@@ -358,6 +369,7 @@ function SignupPage() {
                 )}
               </div>
 
+              {/* Tax Number */}
               <div className="flex flex-col gap-2">
                 <label htmlFor="tax_no" className="font-medium">
                   Tax Number
@@ -384,6 +396,7 @@ function SignupPage() {
                 )}
               </div>
 
+              {/* Bank Account */}
               <div className="flex flex-col gap-2">
                 <label htmlFor="bank_account" className="font-medium">
                   Bank Account (IBAN)
@@ -421,7 +434,7 @@ function SignupPage() {
           {/* Submit */}
           <button
             type="submit"
-            disabled={loading || rolesLoading}
+            disabled={loading || rolesLoading || roles.length === 0}
             className="flex items-center justify-center gap-2 rounded bg-[#23A6F0] px-6 py-4 font-semibold text-white transition hover:bg-[#168bd0] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (

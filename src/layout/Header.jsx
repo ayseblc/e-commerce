@@ -18,7 +18,6 @@ const navLinks = [
   { label: "Blog", path: "/blog" },
   { label: "Contact", path: "/contact" },
   { label: "Team", path: "/team" },
-  { label: "Pages", path: "/pages" },
 ];
 
 function Header() {
