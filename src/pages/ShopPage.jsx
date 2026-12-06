@@ -16,7 +16,6 @@ const brands = ["Hooli", "Lyft", "LEAF", "stripe", "AWS", "Reddit"];
 function ShopPage() {
   const dispatch = useDispatch();
 
-
   const productList = useSelector(
     (state) => state.product.productList
   );
@@ -29,14 +28,12 @@ function ShopPage() {
     (state) => state.product.fetchState
   );
 
-  
   const [currentPage, setCurrentPage] = useState(1);
   const [view, setView] = useState("grid");
   const [sort, setSort] = useState("Popularity");
 
   const productsPerPage = 8;
 
- 
   useEffect(() => {
     dispatch(fetchProducts());
     dispatch(fetchCategories());
@@ -46,7 +43,23 @@ function ShopPage() {
     ? productList
     : [];
 
-  
+  // Die fünf bestbewerteten Kategorien
+  const topCategories = [...(categories || [])]
+    .sort(
+      (a, b) => Number(b.rating || 0) - Number(a.rating || 0)
+    )
+    .slice(0, 5);
+
+  // Kategorie-Link anhand des API-Codes erstellen
+  function getCategoryPath(category) {
+    const [genderCode, ...categoryParts] = category.code.split(":");
+
+    const gender = genderCode === "k" ? "kadin" : "erkek";
+    const categoryName = categoryParts.join(":");
+
+    return `/shop/${gender}/${encodeURIComponent(categoryName)}/${category.id}`;
+  }
+
   const sortedProducts = [...products].sort((a, b) => {
     const priceA = Number(a.price ?? 0);
     const priceB = Number(b.price ?? 0);
@@ -62,7 +75,6 @@ function ShopPage() {
     return (a.id ?? 0) - (b.id ?? 0);
   });
 
-  
   const totalPages = Math.ceil(
     sortedProducts.length / productsPerPage
   );
@@ -81,7 +93,6 @@ function ShopPage() {
     }
   }
 
-  
   function getProductData(product) {
     const productImage =
       product.image ??
@@ -114,7 +125,7 @@ function ShopPage() {
   return (
     <main className="flex w-full flex-col">
 
-     
+      {/* Shop Titel */}
       <section className="flex w-full flex-col items-center justify-center gap-4 bg-[#FAFAFA] px-6 py-8 md:flex-row md:justify-between md:px-12 md:py-6 lg:px-20">
         <h1 className="text-2xl font-bold text-[#252B42]">
           Shop
@@ -131,44 +142,42 @@ function ShopPage() {
         </div>
       </section>
 
-  
-      <section className="flex w-full flex-col gap-4 px-6 py-8 md:flex-row md:px-12 lg:px-20">
-        {categories.length > 0 ? (
-          categories.slice(0, 5).map((category, index) => (
-            <div
-              key={category.id ?? index}
-              className="relative flex h-[180px] w-full items-center justify-center overflow-hidden bg-[#E5E5E5] md:h-[220px] md:flex-1"
+      {/* Top 5 Kategorien nach Rating */}
+      <section className="grid w-full grid-cols-1 gap-4 px-6 py-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 lg:px-20">
+        {topCategories.length > 0 ? (
+          topCategories.map((category) => (
+            <Link
+              key={category.id}
+              to={getCategoryPath(category)}
+              className="group relative flex h-[220px] items-center justify-center overflow-hidden bg-[#E5E5E5]"
             >
               <img
-                src={
-                  category.image ??
-                  `https://placehold.co/400x500/E5E5E5/737373?text=Category+${index + 1}`
-                }
-                alt={category.name ?? "Category"}
-                className="absolute inset-0 h-full w-full object-cover"
+                src={category.img}
+                alt={category.title}
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
 
-              <div className="absolute inset-0 bg-black/30" />
+              <div className="absolute inset-0 bg-black/30 transition-colors group-hover:bg-black/40" />
 
               <div className="relative z-10 text-center text-white">
-                <h2 className="font-bold">
-                  {category.name ?? "Category"}
+                <h2 className="text-xl font-bold">
+                  {category.title}
                 </h2>
 
-                <p className="text-sm font-bold">
-                  {category.products_count ?? 0} Items
+                <p className="mt-1 text-sm font-bold">
+                  Rating: {category.rating}
                 </p>
               </div>
-            </div>
+            </Link>
           ))
         ) : (
-          <p className="text-sm text-[#737373]">
-            No categories available.
+          <p className="col-span-full py-8 text-center text-[#737373]">
+            Loading categories...
           </p>
         )}
       </section>
 
-     
+      {/* Produktbereich */}
       <section className="flex w-full flex-col gap-6 px-6 py-6 md:px-12 lg:px-20">
 
         <div className="flex w-full flex-col items-center gap-5 md:flex-row md:justify-between">
@@ -184,7 +193,7 @@ function ShopPage() {
                 )} of ${products.length} results`}
           </p>
 
-         
+          {/* Grid und List Ansicht */}
           <div className="flex w-full flex-1 items-center justify-center gap-4">
             <span className="text-sm font-bold text-[#737373]">
               Views:
@@ -217,7 +226,7 @@ function ShopPage() {
             </button>
           </div>
 
-         
+          {/* Sortierung */}
           <div className="flex w-full flex-1 items-center justify-center gap-3 md:justify-end">
             <select
               value={sort}
@@ -241,7 +250,7 @@ function ShopPage() {
           </div>
         </div>
 
-        
+        {/* Produkte */}
         {fetchState === "FETCHING" && products.length === 0 ? (
           <p className="py-12 text-center text-[#737373]">
             Loading products...
@@ -277,7 +286,7 @@ function ShopPage() {
           </div>
         )}
 
-    
+        {/* Pagination */}
         {totalPages > 1 && (
           <div className="flex w-full items-center justify-center py-8">
             <div className="flex overflow-hidden rounded-md border border-[#E8E8E8]">
@@ -323,7 +332,7 @@ function ShopPage() {
         )}
       </section>
 
-    
+      {/* Marken */}
       <section className="flex w-full flex-col items-center justify-center gap-10 bg-[#FAFAFA] px-6 py-12 md:flex-row md:flex-wrap md:justify-between md:px-12 lg:px-20">
         {brands.map((brand) => (
           <span

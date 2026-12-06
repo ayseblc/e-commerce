@@ -14,8 +14,20 @@ function PageContent() {
   return (
     <Switch>
       <Route exact path="/" component={HomePage} />
-      <Route exact path="/shop" component={ShopPage} />
+
+      <Route
+        exact
+        path="/shop/:gender/:categoryName/:categoryId"
+        component={ShopPage}
+      />
+
+     <Route
+  path="/shop/:gender?/:categoryName?/:categoryId?"
+  component={ShopPage}
+/>
+
       <Route exact path="/product/:id" component={ProductDetailPage} />
+
       <Route exact path="/contact" component={ContactPage} />
       <Route exact path="/team" component={TeamPage} />
       <Route exact path="/about" component={AboutPage} />

@@ -12,27 +12,52 @@ import {
   X,
   LogOut,
   UserRound,
+  ChevronDown,
 } from "lucide-react";
 
 import { setUser } from "../store/client/clientActions";
+import { fetchCategories } from "../store/product/productThunks";
 
 const navLinks = [
   { label: "Home", path: "/" },
-  { label: "Shop", path: "/shop" },
   { label: "About", path: "/about" },
   { label: "Blog", path: "/blog" },
   { label: "Contact", path: "/contact" },
   { label: "Team", path: "/team" },
 ];
 
+// Erstellt URL-freundliche Kategorie-Namen
+const createSlug = (title) => {
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/ı/g, "i")
+    .replace(/ğ/g, "g")
+    .replace(/ü/g, "u")
+    .replace(/ş/g, "s")
+    .replace(/ö/g, "o")
+    .replace(/ç/g, "c")
+    .replace(/\s+/g, "-");
+};
+
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [shopDropdownOpen, setShopDropdownOpen] = useState(false);
+  const [mobileShopOpen, setMobileShopOpen] = useState(false);
 
   const dispatch = useDispatch();
 
   const user = useSelector((state) => state.client.user);
+  const categories = useSelector((state) => state.product.categories);
 
-  
+  // Kategorien laden, wenn sie noch nicht im Redux Store vorhanden sind
+  useEffect(() => {
+    if (!categories || categories.length === 0) {
+      dispatch(fetchCategories());
+    }
+  }, [dispatch, categories]);
+
+  // Benutzerinformationen laden
   useEffect(() => {
     const updateUser = () => {
       const savedUser =
@@ -67,14 +92,32 @@ function Header() {
 
   const isLoggedIn = Boolean(user?.email);
 
-  // Gravatar anhand der E-Mail-Adresse
   const gravatarUrl = isLoggedIn
     ? `https://www.gravatar.com/avatar/${md5(
         user.email.trim().toLowerCase()
       )}?d=identicon&s=80`
     : "";
 
-  // Logout
+  // Kategorien anhand ihres Codes aufteilen
+  const womenCategories = categories.filter((category) =>
+    category.code?.startsWith("k:")
+  );
+
+  const menCategories = categories.filter((category) =>
+    category.code?.startsWith("e:")
+  );
+
+  // Kategorie-URL erstellen
+  const getCategoryPath = (category) => {
+    const gender = category.code.startsWith("k:")
+      ? "kadin"
+      : "erkek";
+
+    const slug = createSlug(category.title);
+
+    return `/shop/${gender}/${slug}/${category.id}`;
+  };
+
   const handleLogout = () => {
     localStorage.removeItem("authToken");
     localStorage.removeItem("authUser");
@@ -83,7 +126,6 @@ function Header() {
     sessionStorage.removeItem("authUser");
 
     dispatch(setUser({}));
-
     setMenuOpen(false);
 
     window.dispatchEvent(new Event("auth-change"));
@@ -92,9 +134,10 @@ function Header() {
   return (
     <header className="relative z-50 flex w-full flex-col bg-white">
 
-      {/* Header */}
+      {/* Desktop Header */}
       <div className="flex w-full items-center justify-between px-6 py-5 md:px-10 lg:px-16">
 
+        {/* Logo */}
         <Link
           to="/"
           className="text-2xl font-bold tracking-tight text-[#252B42]"
@@ -104,11 +147,84 @@ function Header() {
 
         {/* Desktop Navigation */}
         <nav className="hidden items-center gap-6 lg:flex">
-          {navLinks.map((link) => (
+
+          <Link
+            to="/"
+            className="text-sm font-bold text-[#737373] hover:text-[#23A6F0]"
+          >
+            Home
+          </Link>
+
+          {/* Shop Dropdown */}
+          <div
+            className="relative"
+            onMouseEnter={() => setShopDropdownOpen(true)}
+            onMouseLeave={() => setShopDropdownOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setShopDropdownOpen(!shopDropdownOpen)}
+              className="flex items-center gap-1 text-sm font-bold text-[#737373] hover:text-[#23A6F0]"
+            >
+              Shop
+              <ChevronDown size={15} />
+            </button>
+
+            {shopDropdownOpen && (
+              <div className="absolute left-1/2 top-full z-50 w-[600px] -translate-x-1/2 border-t-2 border-[#23A6F0] bg-white p-8 shadow-xl">
+
+                <div className="grid grid-cols-2 gap-10">
+
+                  {/* Damen */}
+                  <div>
+                    <h3 className="mb-5 text-base font-bold text-[#252B42]">
+                      Kadın
+                    </h3>
+
+                    <div className="flex flex-col gap-3">
+                      {womenCategories.map((category) => (
+                        <Link
+                          key={category.id}
+                          to={getCategoryPath(category)}
+                          onClick={() => setShopDropdownOpen(false)}
+                          className="text-sm text-[#737373] hover:text-[#23A6F0]"
+                        >
+                          {category.title}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Herren */}
+                  <div>
+                    <h3 className="mb-5 text-base font-bold text-[#252B42]">
+                      Erkek
+                    </h3>
+
+                    <div className="flex flex-col gap-3">
+                      {menCategories.map((category) => (
+                        <Link
+                          key={category.id}
+                          to={getCategoryPath(category)}
+                          onClick={() => setShopDropdownOpen(false)}
+                          className="text-sm text-[#737373] hover:text-[#23A6F0]"
+                        >
+                          {category.title}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            )}
+          </div>
+
+          {navLinks.slice(1).map((link) => (
             <Link
               key={link.path}
               to={link.path}
-              className="text-sm font-bold text-[#737373] transition-colors hover:text-[#23A6F0]"
+              className="text-sm font-bold text-[#737373] hover:text-[#23A6F0]"
             >
               {link.label}
             </Link>
@@ -197,14 +313,80 @@ function Header() {
 
       {/* Mobile Menu */}
       {menuOpen && (
-        <nav className="flex flex-col items-center gap-7 bg-white px-6 py-8 md:hidden">
+        <nav className="flex flex-col items-center gap-6 bg-white px-6 py-8 md:hidden">
 
-          {navLinks.map((link) => (
+          <Link
+            to="/"
+            onClick={() => setMenuOpen(false)}
+            className="text-lg text-[#737373]"
+          >
+            Home
+          </Link>
+
+          {/* Mobile Shop Dropdown */}
+          <div className="flex w-full flex-col items-center">
+            <button
+              type="button"
+              onClick={() => setMobileShopOpen(!mobileShopOpen)}
+              className="flex items-center gap-2 text-lg text-[#737373]"
+            >
+              Shop
+              <ChevronDown size={17} />
+            </button>
+
+            {mobileShopOpen && (
+              <div className="mt-5 grid w-full grid-cols-2 gap-6">
+
+                <div>
+                  <h3 className="mb-3 font-bold text-[#252B42]">
+                    Kadın
+                  </h3>
+
+                  {womenCategories.map((category) => (
+                    <Link
+                      key={category.id}
+                      to={getCategoryPath(category)}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setMobileShopOpen(false);
+                      }}
+                      className="mb-3 block text-sm text-[#737373] hover:text-[#23A6F0]"
+                    >
+                      {category.title}
+                    </Link>
+                  ))}
+                </div>
+
+                <div>
+                  <h3 className="mb-3 font-bold text-[#252B42]">
+                    Erkek
+                  </h3>
+
+                  {menCategories.map((category) => (
+                    <Link
+                      key={category.id}
+                      to={getCategoryPath(category)}
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setMobileShopOpen(false);
+                      }}
+                      className="mb-3 block text-sm text-[#737373] hover:text-[#23A6F0]"
+                    >
+                      {category.title}
+                    </Link>
+                  ))}
+                </div>
+
+              </div>
+            )}
+          </div>
+
+          {navLinks.slice(1).map((link) => (
             <Link
               key={link.path}
               to={link.path}
               onClick={() => setMenuOpen(false)}
-              className="text-xl font-normal text-[#737373] transition-colors hover:text-[#23A6F0]"
+              className="text-lg text-[#737373] hover:text-[#23A6F0]"
             >
               {link.label}
             </Link>
