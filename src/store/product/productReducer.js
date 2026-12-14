@@ -5,7 +5,9 @@ const initialState = {
   total: 0,
   limit: 25,
   offset: 0,
+  category: "",
   filter: "",
+  sort: "",
   fetchState: "NOT_FETCHED",
 };
 
@@ -29,8 +31,20 @@ function productReducer(state = initialState, action) {
     case "SET_OFFSET":
       return { ...state, offset: action.payload };
 
+    case "SET_CATEGORY":
+      return { ...state, category: action.payload };
+
     case "SET_FILTER":
       return { ...state, filter: action.payload };
+
+    case "SET_SORT":
+      return { ...state, sort: action.payload };
+
+    case "SET_LIMIT":
+    return { ...state, limit: action.payload };
+
+    case "SET_OFFSET":
+    return { ...state, offset: action.payload };
 
     default:
       return state;

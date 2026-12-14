@@ -1,8 +1,13 @@
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { ChevronRight, Grid2X2, List } from "lucide-react";
+import {
+  ChevronRight,
+  Grid2X2,
+  List,
+  LoaderCircle,
+} from "lucide-react";
 
 import ProductCard from "../components/ProductCard";
 
@@ -15,9 +20,15 @@ const brands = ["Hooli", "Lyft", "LEAF", "stripe", "AWS", "Reddit"];
 
 function ShopPage() {
   const dispatch = useDispatch();
+  const { categoryId } = useParams();
 
+  // Redux State
   const productList = useSelector(
     (state) => state.product.productList
+  );
+
+  const total = useSelector(
+    (state) => state.product.total
   );
 
   const categories = useSelector(
@@ -28,31 +39,71 @@ function ShopPage() {
     (state) => state.product.fetchState
   );
 
+  const filter = useSelector(
+    (state) => state.product.filter
+  );
+
+  const sort = useSelector(
+    (state) => state.product.sort
+  );
+
+  const limit = useSelector(
+    (state) => state.product.limit
+  );
+
+  // Local State
   const [currentPage, setCurrentPage] = useState(1);
   const [view, setView] = useState("grid");
-  const [sort, setSort] = useState("Popularity");
+  const [selectedSort, setSelectedSort] = useState(sort || "");
 
-  const productsPerPage = 8;
+  const productsPerPage = limit || 25;
 
+  // Kategorien laden
   useEffect(() => {
-    dispatch(fetchProducts());
     dispatch(fetchCategories());
   }, [dispatch]);
 
+  // Produkte laden, wenn sich die Kategorie ändert
+  useEffect(() => {
+    const activeCategory = categoryId || "";
+
+    dispatch({
+      type: "SET_CATEGORY",
+      payload: activeCategory,
+    });
+
+    dispatch({
+      type: "SET_OFFSET",
+      payload: 0,
+    });
+
+    setCurrentPage(1);
+
+    dispatch(
+      fetchProducts({
+        category: activeCategory,
+        offset: 0,
+      })
+    );
+  }, [dispatch, categoryId]);
+
+  // Produktliste
   const products = Array.isArray(productList)
     ? productList
     : [];
 
-  // Die fünf bestbewerteten Kategorien
+  // Top 5 Kategorien nach Rating sortieren
   const topCategories = [...(categories || [])]
     .sort(
-      (a, b) => Number(b.rating || 0) - Number(a.rating || 0)
+      (a, b) =>
+        Number(b.rating || 0) - Number(a.rating || 0)
     )
     .slice(0, 5);
 
-  // Kategorie-Link anhand des API-Codes erstellen
+  // Kategorie-Link erstellen
   function getCategoryPath(category) {
-    const [genderCode, ...categoryParts] = category.code.split(":");
+    const [genderCode, ...categoryParts] =
+      category.code.split(":");
 
     const gender = genderCode === "k" ? "kadin" : "erkek";
     const categoryName = categoryParts.join(":");
@@ -60,39 +111,86 @@ function ShopPage() {
     return `/shop/${gender}/${encodeURIComponent(categoryName)}/${category.id}`;
   }
 
-  const sortedProducts = [...products].sort((a, b) => {
-    const priceA = Number(a.price ?? 0);
-    const priceB = Number(b.price ?? 0);
+  // Server Pagination
+  const totalPages = Math.ceil(total / productsPerPage);
 
-    if (sort === "Price: Low to High") {
-      return priceA - priceB;
-    }
+  const offset = (currentPage - 1) * productsPerPage;
 
-    if (sort === "Price: High to Low") {
-      return priceB - priceA;
-    }
+  // Produkte werden bereits von der API paginiert geliefert
+  const visibleProducts = products;
 
-    return (a.id ?? 0) - (b.id ?? 0);
-  });
-
-  const totalPages = Math.ceil(
-    sortedProducts.length / productsPerPage
-  );
-
-  const startIndex = (currentPage - 1) * productsPerPage;
-
-  const visibleProducts = sortedProducts.slice(
-    startIndex,
-    startIndex + productsPerPage
-  );
-
+  // Seitenwechsel
   function changePage(page) {
-    if (page >= 1 && page <= totalPages) {
+    if (page >= 1 && page <= totalPages && page !== currentPage) {
+      const newOffset = (page - 1) * productsPerPage;
+
       setCurrentPage(page);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      dispatch({
+        type: "SET_OFFSET",
+        payload: newOffset,
+      });
+
+      dispatch(
+        fetchProducts({
+          offset: newOffset,
+        })
+      );
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
     }
   }
 
+  // Filter Input ändern
+  function handleFilterChange(event) {
+    const value = event.target.value;
+
+    dispatch({
+      type: "SET_FILTER",
+      payload: value,
+    });
+
+    dispatch({
+      type: "SET_OFFSET",
+      payload: 0,
+    });
+
+    setCurrentPage(1);
+
+    dispatch(
+      fetchProducts({
+        filter: value,
+        offset: 0,
+      })
+    );
+  }
+
+  // Sortierung anwenden
+  function handleSort() {
+    dispatch({
+      type: "SET_SORT",
+      payload: selectedSort,
+    });
+
+    dispatch({
+      type: "SET_OFFSET",
+      payload: 0,
+    });
+
+    setCurrentPage(1);
+
+    dispatch(
+      fetchProducts({
+        sort: selectedSort,
+        offset: 0,
+      })
+    );
+  }
+
+  // Produktdaten für ProductCard vorbereiten
   function getProductData(product) {
     const productImage =
       product.image ??
@@ -127,6 +225,7 @@ function ShopPage() {
 
       {/* Shop Titel */}
       <section className="flex w-full flex-col items-center justify-center gap-4 bg-[#FAFAFA] px-6 py-8 md:flex-row md:justify-between md:px-12 md:py-6 lg:px-20">
+
         <h1 className="text-2xl font-bold text-[#252B42]">
           Shop
         </h1>
@@ -136,14 +235,20 @@ function ShopPage() {
             Home
           </Link>
 
-          <ChevronRight size={16} className="text-[#BDBDBD]" />
+          <ChevronRight
+            size={16}
+            className="text-[#BDBDBD]"
+          />
 
-          <span className="text-[#BDBDBD]">Shop</span>
+          <span className="text-[#BDBDBD]">
+            Shop
+          </span>
         </div>
       </section>
 
-      {/* Top 5 Kategorien nach Rating */}
+      {/* Top 5 Kategorien */}
       <section className="grid w-full grid-cols-1 gap-4 px-6 py-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 lg:px-20">
+
         {topCategories.length > 0 ? (
           topCategories.map((category) => (
             <Link
@@ -180,21 +285,24 @@ function ShopPage() {
       {/* Produktbereich */}
       <section className="flex w-full flex-col gap-6 px-6 py-6 md:px-12 lg:px-20">
 
+        {/* Toolbar */}
         <div className="flex w-full flex-col items-center gap-5 md:flex-row md:justify-between">
 
+          {/* Produktanzahl */}
           <p className="w-full text-center text-sm font-bold text-[#737373] md:flex-1 md:text-left">
             {fetchState === "FETCHING"
               ? "Loading products..."
               : `Showing ${
-                  products.length === 0 ? 0 : startIndex + 1
+                  products.length === 0 ? 0 : offset + 1
                 }–${Math.min(
-                  startIndex + productsPerPage,
-                  products.length
-                )} of ${products.length} results`}
+                  offset + products.length,
+                  total
+                )} of ${total} results`}
           </p>
 
           {/* Grid und List Ansicht */}
           <div className="flex w-full flex-1 items-center justify-center gap-4">
+
             <span className="text-sm font-bold text-[#737373]">
               Views:
             </span>
@@ -226,23 +334,49 @@ function ShopPage() {
             </button>
           </div>
 
-          {/* Sortierung */}
-          <div className="flex w-full flex-1 items-center justify-center gap-3 md:justify-end">
+          {/* Filter und Sortierung */}
+          <div className="flex w-full flex-1 flex-col gap-3 sm:flex-row md:justify-end">
+
+            {/* Filter Input */}
+            <input
+              type="text"
+              value={filter}
+              onChange={handleFilterChange}
+              placeholder="Search products..."
+              className="w-full rounded-md border border-[#E8E8E8] bg-white px-3 py-3 text-sm outline-none sm:w-auto"
+            />
+
+            {/* Sortierung */}
             <select
-              value={sort}
-              onChange={(event) => {
-                setSort(event.target.value);
-                setCurrentPage(1);
-              }}
+              value={selectedSort}
+              onChange={(event) =>
+                setSelectedSort(event.target.value)
+              }
               className="rounded-md border border-[#E8E8E8] bg-[#F9F9F9] px-3 py-3 text-sm text-[#737373] outline-none"
             >
-              <option>Popularity</option>
-              <option>Price: Low to High</option>
-              <option>Price: High to Low</option>
+              <option value="">Select sorting</option>
+
+              <option value="price:asc">
+                Price: Low to High
+              </option>
+
+              <option value="price:desc">
+                Price: High to Low
+              </option>
+
+              <option value="rating:asc">
+                Rating: Low to High
+              </option>
+
+              <option value="rating:desc">
+                Rating: High to Low
+              </option>
             </select>
 
+            {/* Filter Button */}
             <button
               type="button"
+              onClick={handleSort}
               className="rounded-md bg-[#23A6F0] px-5 py-3 text-sm font-bold text-white"
             >
               Filter
@@ -250,20 +384,39 @@ function ShopPage() {
           </div>
         </div>
 
-        {/* Produkte */}
+        {/* Loading Spinner */}
         {fetchState === "FETCHING" && products.length === 0 ? (
-          <p className="py-12 text-center text-[#737373]">
-            Loading products...
-          </p>
+
+          <div
+            className="flex min-h-[300px] flex-col items-center justify-center gap-4"
+            role="status"
+            aria-live="polite"
+          >
+            <LoaderCircle
+              size={48}
+              className="animate-spin text-[#23A6F0]"
+            />
+
+            <p className="text-sm font-bold text-[#737373]">
+              Loading products...
+            </p>
+          </div>
+
         ) : fetchState === "FAILED" && products.length === 0 ? (
+
           <p className="py-12 text-center text-red-500">
             Could not load products. Please try again.
           </p>
+
         ) : products.length === 0 ? (
+
           <p className="py-12 text-center text-[#737373]">
             No products available.
           </p>
+
         ) : (
+
+          /* Produktliste */
           <div
             className={`flex w-full flex-wrap ${
               view === "grid"
@@ -280,7 +433,9 @@ function ShopPage() {
                     : "w-full"
                 }`}
               >
-                <ProductCard {...getProductData(product)} />
+                <ProductCard
+                  {...getProductData(product)}
+                />
               </div>
             ))}
           </div>
@@ -289,12 +444,13 @@ function ShopPage() {
         {/* Pagination */}
         {totalPages > 1 && (
           <div className="flex w-full items-center justify-center py-8">
-            <div className="flex overflow-hidden rounded-md border border-[#E8E8E8]">
+
+            <div className="flex overflow-x-auto rounded-md border border-[#E8E8E8]">
 
               <button
                 type="button"
                 onClick={() => changePage(1)}
-                disabled={currentPage === 1}
+                disabled={currentPage === 1 || fetchState === "FETCHING"}
                 className="bg-[#F3F3F3] px-4 py-4 text-sm font-bold text-[#737373] disabled:opacity-50"
               >
                 First
@@ -308,6 +464,7 @@ function ShopPage() {
                   key={page}
                   type="button"
                   onClick={() => changePage(page)}
+                  disabled={fetchState === "FETCHING"}
                   className={`px-5 py-4 text-sm font-bold ${
                     currentPage === page
                       ? "bg-[#23A6F0] text-white"
@@ -321,7 +478,10 @@ function ShopPage() {
               <button
                 type="button"
                 onClick={() => changePage(currentPage + 1)}
-                disabled={currentPage === totalPages}
+                disabled={
+                  currentPage === totalPages ||
+                  fetchState === "FETCHING"
+                }
                 className="bg-[#23A6F0] px-5 py-4 text-sm font-bold text-white disabled:opacity-50"
               >
                 Next
@@ -334,6 +494,7 @@ function ShopPage() {
 
       {/* Marken */}
       <section className="flex w-full flex-col items-center justify-center gap-10 bg-[#FAFAFA] px-6 py-12 md:flex-row md:flex-wrap md:justify-between md:px-12 lg:px-20">
+
         {brands.map((brand) => (
           <span
             key={brand}

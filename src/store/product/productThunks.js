@@ -8,20 +8,43 @@ import {
   setFetchState,
 } from "./productActions";
 
-
-export const fetchProducts = () => {
+export const fetchProducts = (overrides = {}) => {
   return async (dispatch, getState) => {
     dispatch(setFetchState("FETCHING"));
 
     try {
-      const { limit, offset, filter } = getState().product;
+      const {
+        limit,
+        offset,
+        category,
+        filter,
+        sort,
+      } = getState().product;
+
+      // Direkte Werte haben Vorrang vor dem Redux State
+      const activeCategory = overrides.category ?? category;
+      const activeFilter = overrides.filter ?? filter;
+      const activeSort = overrides.sort ?? sort;
+
+      const params = {
+        limit,
+        offset,
+      };
+
+      if (activeCategory) {
+        params.category = activeCategory;
+      }
+
+      if (activeFilter?.trim()) {
+        params.filter = activeFilter.trim();
+      }
+
+      if (activeSort) {
+        params.sort = activeSort;
+      }
 
       const response = await api.get("/products", {
-        params: {
-          limit,
-          offset,
-          ...(filter ? { filter } : {}),
-        },
+        params,
       });
 
       const products = response.data.products ?? response.data;
@@ -38,7 +61,6 @@ export const fetchProducts = () => {
     }
   };
 };
-
 
 export const fetchCategories = () => {
   return async (dispatch) => {

@@ -33,3 +33,13 @@ export const setFilter = (filter) => ({
   type: "SET_FILTER",
   payload: filter,
 });
+
+export const setCategory = (category) => ({
+  type: "SET_CATEGORY",
+  payload: category,
+});
+
+export const setSort = (sort) => ({
+  type: "SET_SORT",
+  payload: sort,
+});
