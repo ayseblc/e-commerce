@@ -2,6 +2,7 @@
 const initialState = {
   categories: [],
   productList: [],
+  product: null,
   total: 0,
   limit: 25,
   offset: 0,
@@ -14,37 +15,64 @@ const initialState = {
 function productReducer(state = initialState, action) {
   switch (action.type) {
     case "SET_CATEGORIES":
-      return { ...state, categories: action.payload };
+      return {
+        ...state,
+        categories: action.payload,
+      };
 
     case "SET_PRODUCT_LIST":
-      return { ...state, productList: action.payload };
+      return {
+        ...state,
+        productList: action.payload,
+      };
+
+    case "SET_PRODUCT":
+      return {
+        ...state,
+        product: action.payload,
+      };
 
     case "SET_TOTAL":
-      return { ...state, total: action.payload };
+      return {
+        ...state,
+        total: action.payload,
+      };
 
     case "SET_FETCH_STATE":
-      return { ...state, fetchState: action.payload };
+      return {
+        ...state,
+        fetchState: action.payload,
+      };
 
     case "SET_LIMIT":
-      return { ...state, limit: action.payload };
+      return {
+        ...state,
+        limit: action.payload,
+      };
 
     case "SET_OFFSET":
-      return { ...state, offset: action.payload };
+      return {
+        ...state,
+        offset: action.payload,
+      };
 
     case "SET_CATEGORY":
-      return { ...state, category: action.payload };
+      return {
+        ...state,
+        category: action.payload,
+      };
 
     case "SET_FILTER":
-      return { ...state, filter: action.payload };
+      return {
+        ...state,
+        filter: action.payload,
+      };
 
     case "SET_SORT":
-      return { ...state, sort: action.payload };
-
-    case "SET_LIMIT":
-    return { ...state, limit: action.payload };
-
-    case "SET_OFFSET":
-    return { ...state, offset: action.payload };
+      return {
+        ...state,
+        sort: action.payload,
+      };
 
     default:
       return state;

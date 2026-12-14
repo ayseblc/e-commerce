@@ -4,9 +4,11 @@ import api from "../../api/axios";
 import {
   setCategories,
   setProductList,
+  setProduct,
   setTotal,
   setFetchState,
 } from "./productActions";
+
 
 export const fetchProducts = (overrides = {}) => {
   return async (dispatch, getState) => {
@@ -21,14 +23,15 @@ export const fetchProducts = (overrides = {}) => {
         sort,
       } = getState().product;
 
-      // Direkte Werte haben Vorrang vor dem Redux State
+      const activeLimit = overrides.limit ?? limit;
+      const activeOffset = overrides.offset ?? offset;
       const activeCategory = overrides.category ?? category;
       const activeFilter = overrides.filter ?? filter;
       const activeSort = overrides.sort ?? sort;
 
       const params = {
-        limit,
-        offset,
+        limit: activeLimit,
+        offset: activeOffset,
       };
 
       if (activeCategory) {
@@ -62,6 +65,28 @@ export const fetchProducts = (overrides = {}) => {
   };
 };
 
+// Einzelnes Produkt laden
+export const fetchProductById = (productId) => {
+  return async (dispatch) => {
+    dispatch(setFetchState("FETCHING"));
+    dispatch(setProduct(null));
+
+    try {
+      const response = await api.get(`/products/${productId}`);
+
+      dispatch(setProduct(response.data));
+      dispatch(setFetchState("FETCHED"));
+
+      return response.data;
+    } catch (error) {
+      dispatch(setFetchState("FAILED"));
+      console.error("Error fetching product:", error);
+      throw error;
+    }
+  };
+};
+
+// Kategorien laden
 export const fetchCategories = () => {
   return async (dispatch) => {
     try {

@@ -9,6 +9,11 @@ export const setProductList = (productList) => ({
   payload: productList,
 });
 
+export const setProduct = (product) => ({
+  type: "SET_PRODUCT",
+  payload: product,
+});
+
 export const setTotal = (total) => ({
   type: "SET_TOTAL",
   payload: total,

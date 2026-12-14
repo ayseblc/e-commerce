@@ -100,7 +100,7 @@ function ShopPage() {
     )
     .slice(0, 5);
 
-  // Kategorie-Link erstellen
+  // Kategorie-Link 
   function getCategoryPath(category) {
     const [genderCode, ...categoryParts] =
       category.code.split(":");
@@ -116,12 +116,16 @@ function ShopPage() {
 
   const offset = (currentPage - 1) * productsPerPage;
 
-  // Produkte werden bereits von der API paginiert geliefert
+
   const visibleProducts = products;
 
   // Seitenwechsel
   function changePage(page) {
-    if (page >= 1 && page <= totalPages && page !== currentPage) {
+    if (
+      page >= 1 &&
+      page <= totalPages &&
+      page !== currentPage
+    ) {
       const newOffset = (page - 1) * productsPerPage;
 
       setCurrentPage(page);
@@ -144,7 +148,7 @@ function ShopPage() {
     }
   }
 
-  // Filter Input ändern
+
   function handleFilterChange(event) {
     const value = event.target.value;
 
@@ -168,7 +172,7 @@ function ShopPage() {
     );
   }
 
-  // Sortierung anwenden
+  
   function handleSort() {
     dispatch({
       type: "SET_SORT",
@@ -190,7 +194,7 @@ function ShopPage() {
     );
   }
 
-  // Produktdaten für ProductCard vorbereiten
+ 
   function getProductData(product) {
     const productImage =
       product.image ??
@@ -213,9 +217,14 @@ function ShopPage() {
       image: productImage,
       title: productTitle,
       category: productCategory,
+
+      // Wichtig für die Product Detail URL
+      categoryId: product.category_id ?? categoryId,
+
       oldPrice: product.original_price
         ? `$${Number(product.original_price).toFixed(2)}`
         : "",
+
       price: `$${productPrice.toFixed(2)}`,
     };
   }
@@ -450,7 +459,10 @@ function ShopPage() {
               <button
                 type="button"
                 onClick={() => changePage(1)}
-                disabled={currentPage === 1 || fetchState === "FETCHING"}
+                disabled={
+                  currentPage === 1 ||
+                  fetchState === "FETCHING"
+                }
                 className="bg-[#F3F3F3] px-4 py-4 text-sm font-bold text-[#737373] disabled:opacity-50"
               >
                 First
