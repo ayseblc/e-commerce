@@ -4,6 +4,8 @@ import { Switch, Route } from "react-router-dom";
 import HomePage from "../pages/HomePage";
 import ShopPage from "../pages/ShopPage";
 import ProductDetailPage from "../pages/ProductDetailPage";
+import ShoppingCartPage from "../pages/ShoppingCartPage";
+
 import ContactPage from "../pages/ContactPage";
 import TeamPage from "../pages/TeamPage";
 import AboutPage from "../pages/AboutPage";
@@ -13,7 +15,15 @@ import LoginPage from "../pages/LoginPage";
 function PageContent() {
   return (
     <Switch>
+      {/* Home */}
       <Route exact path="/" component={HomePage} />
+
+      {/* Shopping Cart */}
+      <Route
+        exact
+        path="/cart"
+        component={ShoppingCartPage}
+      />
 
       {/* Product Detail Page */}
       <Route
@@ -22,19 +32,21 @@ function PageContent() {
         component={ProductDetailPage}
       />
 
-      {/* Shop mit Kategorie */}
+      {/* Shop with category */}
       <Route
         exact
         path="/shop/:gender/:categoryName/:categoryId"
         component={ShopPage}
       />
 
-      {/* Allgemeine Shop-Seite */}
+      {/* General Shop */}
       <Route
-        path="/shop/:gender?/:categoryName?/:categoryId?"
+        exact
+        path="/shop"
         component={ShopPage}
       />
 
+      {/* Other Pages */}
       <Route exact path="/contact" component={ContactPage} />
       <Route exact path="/team" component={TeamPage} />
       <Route exact path="/about" component={AboutPage} />
